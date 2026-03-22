@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TOI Tech Dashboard – HYSEA</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --toi-blue:   #003580;
+    --toi-red:    #D0021B;
+    --toi-light:  #EAF0FB;
+    --toi-mid:    #5B7DB1;
+    --toi-accent: #FF6B35;
+    --bg:         #F5F7FC;
+    --white:      #FFFFFF;
+    --text:       #1A1A2E;
+    --muted:      #6B7280;
+    --border:     #DDE3EF;
+    --shadow:     0 2px 16px rgba(0,53,128,.10);
+    --radius:     14px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--toi-blue);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 58px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo .logo-badge {
+    background: var(--toi-red);
+    color: #fff; font-weight: 700; font-size: 13px;
+    padding: 4px 10px; border-radius: 6px; letter-spacing: .5px;
+  }
+  .nav-logo span { color: #fff; font-size: 14px; font-weight: 500; opacity: .85; }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-links a {
+    color: rgba(255,255,255,.75); font-size: 12.5px; font-weight: 500;
+    text-decoration: none; padding: 6px 14px; border-radius: 20px;
+    transition: background .2s, color .2s;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    background: rgba(255,255,255,.15); color: #fff;
+  }
+
+  /* ===== HERO HEADER ===== */
+  .hero {
+    background: linear-gradient(135deg, var(--toi-blue) 0%, #1a4a8a 60%, #2d6bcc 100%);
+    padding: 52px 40px 44px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-tag {
+    display: inline-block;
+    background: var(--toi-red);
+    color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; padding: 5px 16px; border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    color: #fff; font-size: clamp(18px, 2.8vw, 30px);
+    font-weight: 700; max-width: 860px; margin: 0 auto 14px;
+    line-height: 1.35;
+  }
+  .hero p {
+    color: rgba(255,255,255,.70); font-size: 14.5px;
+    max-width: 620px; margin: 0 auto 28px;
+  }
+  .hero-pills { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  .hero-pill {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #fff; font-size: 12px; font-weight: 500;
+    padding: 6px 18px; border-radius: 20px;
+  }
+
+  /* ===== MAIN WRAPPER ===== */
+  .main { max-width: 1280px; margin: 0 auto; padding: 0 32px 60px; }
+
+  /* ===== SECTION TITLES ===== */
+  .section-title-block {
+    display: flex; align-items: center; gap: 14px;
+    margin: 48px 0 24px;
+  }
+  .section-num {
+    background: var(--toi-blue);
+    color: #fff; font-size: 12px; font-weight: 700;
+    min-width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .section-title-block h2 {
+    font-size: 20px; font-weight: 700; color: var(--toi-blue);
+  }
+  .section-title-block p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .red-bar {
+    width: 48px; height: 3px; background: var(--toi-red);
+    border-radius: 2px; margin-bottom: 24px;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 26px;
+    border: 1px solid var(--border);
+  }
+
+  /* ===== SECTION 1: METRICS ===== */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px; margin-bottom: 28px;
+  }
+  .metric-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    padding: 22px 18px;
+    text-align: center;
+    position: relative; overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .metric-card:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(0,53,128,.15); }
+  .metric-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .metric-card.blue::before   { background: var(--toi-blue); }
+  .metric-card.red::before    { background: var(--toi-red); }
+  .metric-card.green::before  { background: #10B981; }
+  .metric-card.orange::before { background: var(--toi-accent); }
+  .metric-card.purple::before { background: #7C3AED; }
+  .metric-card.teal::before   { background: #0891B2; }
+  .metric-card .icon {
+    font-size: 26px; margin-bottom: 10px; display: block;
+  }
+  .metric-card .val {
+    font-size: 32px; font-weight: 800; color: var(--toi-blue);
+    line-height: 1;
+  }
+  .metric-card.red .val  { color: var(--toi-red); }
+  .metric-card.green .val { color: #10B981; }
+  .metric-card.orange .val { color: var(--toi-accent); }
+  .metric-card.purple .val { color: #7C3AED; }
+  .metric-card.teal .val  { color: #0891B2; }
+  .metric-card .lbl {
+    font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 6px;
+  }
+  .metric-card .sub {
+    font-size: 10px; color: #9CA3AF; margin-top: 3px;
+  }
+
+  /* Channel badges */
+  .channel-row {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin: 18px 0;
+  }
+  .ch-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--toi-light);
+    border: 1px solid var(--border);
+    border-radius: 40px; padding: 8px 18px;
+    font-size: 13px; font-weight: 600; color: var(--toi-blue);
+  }
+  .ch-badge span.dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* Funnel */
+  .funnel-section {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    align-items: start;
+  }
+  @media(max-width:780px){ .funnel-section { grid-template-columns: 1fr; } }
+  .funnel-steps { display: flex; flex-direction: column; gap: 8px; }
+  .funnel-step {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px;
+    background: var(--toi-light); border-radius: 10px;
+    position: relative; cursor: default;
+    transition: background .2s;
+  }
+  .funnel-step:hover { background: #d4e2f7; }
+  .funnel-step .fs-label { font-size: 13px; font-weight: 600; color: var(--text); min-width: 200px; }
+  .funnel-step .fs-bar-wrap {
+    flex: 1; background: #dde6f5; border-radius: 6px; height: 8px; overflow: hidden;
+  }
+  .funnel-step .fs-bar { height: 100%; border-radius: 6px; transition: width 1s ease; }
+  .funnel-step .fs-num {
+    font-size: 13px; font-weight: 700; color: var(--toi-blue);
+    min-width: 40px; text-align: right;
+  }
+  .chart-wrap { position: relative; height: 280px; }
+
+  /* ===== SECTION 2: ECOSYSTEM ===== */
+  .eco-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 20px;
+    margin-bottom: 28px;
+  }
+  @media(max-width:780px){ .eco-grid { grid-template-columns: 1fr 1fr; } }
+  .eco-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border-top: 4px solid;
+    padding: 20px;
+    transition: transform .2s;
+  }
+  .eco-card:hover { transform: translateY(-3px); }
+  .eco-card:nth-child(1) { border-color: var(--toi-blue); }
+  .eco-card:nth-child(2) { border-color: var(--toi-red); }
+  .eco-card:nth-child(3) { border-color: #10B981; }
+  .eco-card:nth-child(4) { border-color: var(--toi-accent); }
+  .eco-card:nth-child(5) { border-color: #7C3AED; }
+  .eco-card:nth-child(6) { border-color: #0891B2; }
+  .eco-icon { font-size: 28px; margin-bottom: 8px; }
+  .eco-val { font-size: 26px; font-weight: 800; color: var(--toi-blue); }
+  .eco-lbl { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .eco-desc { font-size: 12px; color: #9CA3AF; margin-top: 6px; line-height: 1.5; }
+  .trend-positive { color: #10B981; font-size: 12px; font-weight: 600; }
+
+  /* Timeline bar chart area */
+  .eco-chart-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    margin-top: 4px;
+  }
+  @media(max-width:780px){ .eco-chart-row { grid-template-columns: 1fr; } }
+  .eco-chart-wrap { position: relative; height: 230px; }
+
+  /* ===== SECTION 3: CLUSTERS ===== */
+  .clusters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .cluster-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .cluster-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 28px rgba(0,53,128,.15);
+  }
+  .cluster-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 20px;
+    color: #fff;
+  }
+  .cluster-header .c-icon { font-size: 24px; }
+  .cluster-header .c-num {
+    font-size: 10px; font-weight: 700; opacity: .7; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .cluster-header .c-title { font-size: 15px; font-weight: 700; }
+  .cluster-body { padding: 16px 20px; }
+  .cluster-companies {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+  }
+  .co-tag {
+    background: var(--toi-light); color: var(--toi-blue);
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px;
+    border: 1px solid #c5d5f0;
+  }
+  .cluster-rationale {
+    font-size: 12px; color: var(--muted);
+    background: #f8faff; border-left: 3px solid var(--toi-red);
+    padding: 8px 12px; border-radius: 0 6px 6px 0;
+    line-height: 1.5;
+  }
+
+  /* ===== SECTION 4: DROPDOWN ===== */
+  .dropdown-wrapper {
+    display: grid; grid-template-columns: 300px 1fr; gap: 28px;
+    align-items: start;
+  }
+  @media(max-width:800px){ .dropdown-wrapper { grid-template-columns: 1fr; } }
+  .dd-left { display: flex; flex-direction: column; gap: 8px; }
+  .dd-left label {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .8px;
+    margin-bottom: 4px;
+  }
+  .dd-select {
+    width: 100%;
+    background: var(--white);
+    border: 2px solid var(--toi-blue);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px; font-weight: 600; color: var(--toi-blue);
+    cursor: pointer; outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23003580' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px;
+  }
+  .dd-hint {
+    font-size: 11.5px; color: var(--muted); margin-top: 6px;
+    font-style: italic; text-align: center;
+  }
+
+  .dd-panel {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    padding: 28px;
+    display: none;
+    animation: fadeIn .35s ease;
+  }
+  .dd-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .dd-panel-header {
+    display: flex; align-items: flex-start; gap: 14px;
+    margin-bottom: 20px;
+  }
+  .dd-panel-icon {
+    font-size: 32px; width: 52px; height: 52px;
+    background: var(--toi-light); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .dd-panel-title { font-size: 18px; font-weight: 700; color: var(--toi-blue); }
+  .dd-panel-desc { font-size: 13.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+
+  .dd-divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  .solutions-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .8px; color: var(--toi-red); margin-bottom: 14px;
+  }
+  .solutions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .sol-card {
+    background: linear-gradient(135deg, var(--toi-light), #dce8ff);
+    border-radius: 10px; padding: 14px;
+    border-left: 3px solid var(--toi-blue);
+    transition: transform .18s;
+  }
+  .sol-card:hover { transform: scale(1.02); }
+  .sol-card .sol-icon { font-size: 18px; margin-bottom: 6px; }
+  .sol-card .sol-name { font-size: 12.5px; font-weight: 700; color: var(--toi-blue); }
+  .sol-card .sol-why { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .sol-card.highlight {
+    background: linear-gradient(135deg, #fff1f0, #ffe4e1);
+    border-left-color: var(--toi-red);
+  }
+
+  .pitch-section { margin-top: 20px; }
+  .pitch-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .8px; color: var(--toi-blue); margin-bottom: 12px;
+  }
+  .pitch-box {
+    background: linear-gradient(135deg, #EAF0FB, #dce8ff);
+    border: 1px solid #c5d5f0;
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 13px; color: var(--text); line-height: 1.65;
+    font-style: italic;
+  }
+
+  /* ===== PLACEHOLDER ===== */
+  .dd-placeholder {
+    text-align: center; padding: 60px 20px; color: var(--muted);
+  }
+  .dd-placeholder .ph-icon { font-size: 48px; margin-bottom: 14px; }
+  .dd-placeholder p { font-size: 14px; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--toi-blue);
+    color: rgba(255,255,255,.65);
+    text-align: center;
+    padding: 22px;
+    font-size: 12px; margin-top: 40px;
+  }
+  footer strong { color: #fff; }
+
+  /* ===== SCROLL ANIMATION ===== */
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+  .fade-in.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-badge">TOI</div>
+    <span>Times of India · HYSEA Dashboard</span>
+  </div>
+  <div class="nav-links">
+    <a href="#s1" class="active">Outreach</a>
+    <a href="#s2">Ecosystem</a>
+    <a href="#s3">Clusters</a>
+    <a href="#s4">Segmentation</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Internship Report · Times of India</div>
+  <h1>Understanding the Technology Ecosystem and Onboarding Tech Clients through Integrated Media Solutions at Times of India</h1>
+  <p>A strategic outreach study aligned with the HYSEA Summit Curtain Raiser Special Edition</p>
+  <div class="hero-pills">
+    <span class="hero-pill">📍 Hyderabad</span>
+    <span class="hero-pill">🏢 297 Tech Companies</span>
+    <span class="hero-pill">🤝 HYSEA Partnership</span>
+    <span class="hero-pill">📰 Economic Times Feature</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ============ SECTION 1 ============ -->
+  <div id="s1" class="section-title-block fade-in">
+    <div class="section-num">01</div>
+    <div>
+      <h2>Internship Work Overview</h2>
+      <p>HCI Outreach — HYSEA Member Company Campaign for ET Special Edition</p>
+    </div>
+  </div>
+  <div class="red-bar"></div>
+
+  <!-- Key Metrics -->
+  <div class="metrics-grid fade-in">
+    <div class="metric-card blue">
+      <span class="icon">🏢</span>
+      <div class="val">400+</div>
+      <div class="lbl">Total Companies Considered</div>
+      <div class="sub">HYSEA member base</div>
+    </div>
+    <div class="metric-card teal">
+      <span class="icon">💻</span>
+      <div class="val">297</div>
+      <div class="lbl">Tech / Software / GCC Firms</div>
+      <div class="sub">After relevance filter</div>
+    </div>
+    <div class="metric-card purple">
+      <span class="icon">👤</span>
+      <div class="val">245</div>
+      <div class="lbl">Contacts Identified</div>
+      <div class="sub">Marketing, CXO, Founders</div>
+    </div>
+    <div class="metric-card blue">
+      <span class="icon">🔗</span>
+      <div class="val">203</div>
+      <div class="lbl">LinkedIn IDs Found</div>
+      <div class="sub">Decision-maker profiles</div>
+    </div>
+    <div class="metric-card orange">
+      <span class="icon">📧</span>
+      <div class="val">41</div>
+      <div class="lbl">Emails Sent</div>
+      <div class="sub">To marketing & official IDs</div>
+    </div>
+    <div class="metric-card green">
+      <span class="icon">💬</span>
+      <div class="val">51</div>
+      <div class="lbl">Responses Received</div>
+      <div class="sub">Connections & replies</div>
+    </div>
+    <div class="metric-card orange">
+      <span class="icon">🌡️</span>
+      <div class="val">11</div>
+      <div class="lbl">Warm Leads</div>
+      <div class="sub">Active interest shown</div>
+    </div>
+    <div class="metric-card red">
+      <span class="icon">🔥</span>
+      <div class="val">6</div>
+      <div class="lbl">Hot Leads</div>
+      <div class="sub">High-intent prospects</div>
+    </div>
+  </div>
+
+  <!-- Channels -->
+  <div class="card fade-in" style="margin-bottom:24px;">
+    <div style="font-size:14px; font-weight:700; color:var(--toi-blue); margin-bottom:14px;">📡 Outreach Channels Used</div>
+    <div class="channel-row">
+      <div class="ch-badge"><span class="dot" style="background:#0A66C2;"></span>LinkedIn — Primary Channel (Highest Response)</div>
+      <div class="ch-badge"><span class="dot" style="background:#EA4335;"></span>Email — Marketing & Official IDs</div>
+      <div class="ch-badge"><span class="dot" style="background:#34A853;"></span>Cold Calling — Google Business Profiles</div>
+      <div class="ch-badge"><span class="dot" style="background:#25D366;"></span>WhatsApp — Follow-up in select cases</div>
+    </div>
+    <div style="font-size:12px; color:var(--muted); margin-top:8px; padding:10px 14px; background:#fef9f9; border-radius:8px; border-left:3px solid var(--toi-red);">
+      💡 <strong>Key Insight:</strong> LinkedIn significantly outperformed email and cold calling for connecting with decision-makers. Cold calls often hit reception/admin gatekeepers. Email response rate was very low.
+    </div>
+  </div>
+
+  <!-- Funnel + Chart -->
+  <div class="card fade-in">
+    <div style="font-size:14px; font-weight:700; color:var(--toi-blue); margin-bottom:20px;">📊 Outreach Funnel & Effectiveness</div>
+    <div class="funnel-section">
+      <div class="funnel-steps">
+        <div class="funnel-step">
+          <span class="fs-label">Total Companies</span>
+          <div class="fs-bar-wrap"><div class="fs-bar" style="width:100%; background:var(--toi-blue);"></div></div>
+          <span class="fs-num">400+</span>
+        </div>
+        <div class="funnel-step">
+          <span class="fs-label">Tech Companies Filtered</span>
+          <div class="fs-bar-wrap"><div class="fs-bar" style="width:74%; background:var(--toi-mid);"></div></div>
+          <span class="fs-num">297</span>
+        </div>
+        <div class="funnel-step">
+          <span class="fs-label">Contacts Identified</span>
+          <div class="fs-bar-wrap"><div class="fs-bar" style="width:61%; background:#0891B2;"></div></div>
+          <span class="fs-num">245</span>
+        </div>
+        <div class="funnel-step">
+          <span class="fs-label">LinkedIn IDs Found</span>
+          <div class="fs-bar-wrap"><div class="fs-bar" style="width:50%; background:#7C3AED;"></div></div>
+          <span class="fs-num">203</span>
+        </div>
+        <div class="funnel-step">
+          <span class="fs-label">Responses Received</span>
+          <div class="fs-bar-wrap"><div class="fs-bar" style="width:13%; background:#10B981;"></div></div>
+          <span class="fs-num">51</span>
+        </div>
+        <div class="funnel-step">
+          <span class="fs-label">Warm Leads</span>
+          <div class="fs-bar-wrap"><div class="fs-bar" style="width:3%; background:var(--toi-accent);"></div></div>
+          <span class="fs-num">11</span>
+        </div>
+        <div class="funnel-step">
+          <span class="fs-label">Hot Leads</span>
+          <div class="fs-bar-wrap"><div class="fs-bar" style="width:1.5%; background:var(--toi-red);"></div></div>
+          <span class="fs-num">6</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="outreachChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============ SECTION 2 ============ -->
+  <div id="s2" class="section-title-block fade-in" style="margin-top:56px;">
+    <div class="section-num">02</div>
+    <div>
+      <h2>Understanding the Technology Ecosystem in Hyderabad</h2>
+      <p>Macro insights into the Hyderabad tech landscape powering India's IT ambitions</p>
+    </div>
+  </div>
+  <div class="red-bar"></div>
+
+  <div class="eco-grid fade-in">
+    <div class="eco-card">
+      <div class="eco-icon">🏙️</div>
+      <div class="eco-val">3rd</div>
+      <div class="eco-lbl">India's Top Tech Hub</div>
+      <div class="eco-desc">Behind Bengaluru & Mumbai — but fastest growing corridor for IT exports and GCC expansion</div>
+    </div>
+    <div class="eco-card">
+      <div class="eco-icon">🌐</div>
+      <div class="eco-val">400+</div>
+      <div class="eco-lbl">HYSEA Member Companies</div>
+      <div class="eco-desc">Apex body representing software enterprises; drives policy advocacy & flagship events</div>
+    </div>
+    <div class="eco-card">
+      <div class="eco-icon">🏭</div>
+      <div class="eco-val">50+</div>
+      <div class="eco-lbl">Global Capability Centres</div>
+      <div class="eco-desc">Fortune 500 captive centers anchored in Hyderabad with growing skilled workforce</div>
+    </div>
+    <div class="eco-card">
+      <div class="eco-icon">☁️</div>
+      <div class="eco-val">↑ SaaS</div>
+      <div class="eco-lbl">Rising SaaS Ecosystem</div>
+      <div class="eco-desc">Strong capital availability and offshore clientele driving product-led growth companies</div>
+      <div class="trend-positive">▲ High growth trajectory</div>
+    </div>
+    <div class="eco-card">
+      <div class="eco-icon">💰</div>
+      <div class="eco-val">↑ VC</div>
+      <div class="eco-lbl">Enterprise Tech Investment</div>
+      <div class="eco-desc">Increased VC & PE activity targeting deep-tech, cybersecurity, and HealthTech verticals</div>
+      <div class="trend-positive">▲ Increasing capital inflows</div>
+    </div>
+    <div class="eco-card">
+      <div class="eco-icon">📣</div>
+      <div class="eco-val">Low</div>
+      <div class="eco-lbl">Marketing Spend Maturity</div>
+      <div class="eco-desc">Most SMB tech firms prefer organic editorial over paid ads — high price sensitivity noted</div>
+    </div>
+  </div>
+
+  <div class="eco-chart-row fade-in">
+    <div class="card">
+      <div style="font-size:13px; font-weight:700; color:var(--toi-blue); margin-bottom:12px;">📈 Hyderabad IT Sector Growth (Indexed)</div>
+      <div class="eco-chart-wrap">
+        <canvas id="ecoTrendChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px; font-weight:700; color:var(--toi-blue); margin-bottom:12px;">🏢 Company Type Distribution</div>
+      <div class="eco-chart-wrap">
+        <canvas id="ecoDonutChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============ SECTION 3 ============ -->
+  <div id="s3" class="section-title-block fade-in" style="margin-top:56px;">
+    <div class="section-num">03</div>
+    <div>
+      <h2>Key Technology Clusters Identified</h2>
+      <p>Six distinct segments within Hyderabad's tech landscape, each with unique media needs</p>
+    </div>
+  </div>
+  <div class="red-bar"></div>
+
+  <div class="clusters-grid fade-in">
+
+    <!-- 1 -->
+    <div class="cluster-card">
+      <div class="cluster-header" style="background: linear-gradient(135deg,#003580,#1a4a8a);">
+        <div>
+          <div class="c-num">Cluster 01</div>
+          <div class="c-icon">☁️</div>
+          <div class="c-title">Enterprise SaaS</div>
+        </div>
+      </div>
+      <div class="cluster-body">
+        <div class="cluster-companies">
+          <span class="co-tag">Darwinbox</span>
+          <span class="co-tag">Vyapar</span>
+          <span class="co-tag">Zuddl</span>
+          <span class="co-tag">Exotel</span>
+        </div>
+        <div class="cluster-rationale">High-growth sector with strong capital availability and increasing marketing needs. Product-led growth companies require thought leadership and brand building.</div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="cluster-card">
+      <div class="cluster-header" style="background: linear-gradient(135deg,#D0021B,#e8284a);">
+        <div>
+          <div class="c-num">Cluster 02</div>
+          <div class="c-icon">🛡️</div>
+          <div class="c-title">Cybersecurity</div>
+        </div>
+      </div>
+      <div class="cluster-body">
+        <div class="cluster-companies">
+          <span class="co-tag">Cyberark</span>
+          <span class="co-tag">SecureLayer7</span>
+          <span class="co-tag">Aujas</span>
+        </div>
+        <div class="cluster-rationale">Rapidly expanding due to enterprise compliance and data protection mandates. Trust and credibility are the primary media objectives.</div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="cluster-card">
+      <div class="cluster-header" style="background: linear-gradient(135deg,#0891B2,#0ea5c9);">
+        <div>
+          <div class="c-num">Cluster 03</div>
+          <div class="c-icon">🔧</div>
+          <div class="c-title">Engineering & IT Services</div>
+        </div>
+      </div>
+      <div class="cluster-body">
+        <div class="cluster-companies">
+          <span class="co-tag">Inforeliance</span>
+          <span class="co-tag">Cigniti</span>
+          <span class="co-tag">Mphasis</span>
+          <span class="co-tag">Hexaware</span>
+        </div>
+        <div class="cluster-rationale">Large, established firms with recurring media budgets focused on employer branding and talent acquisition campaigns.</div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="cluster-card">
+      <div class="cluster-header" style="background: linear-gradient(135deg,#FF6B35,#ff8c5c);">
+        <div>
+          <div class="c-num">Cluster 04</div>
+          <div class="c-icon">📱</div>
+          <div class="c-title">Consumer Internet Platforms</div>
+        </div>
+      </div>
+      <div class="cluster-body">
+        <div class="cluster-companies">
+          <span class="co-tag">UrbanClap (Hyd)</span>
+          <span class="co-tag">ShareChat</span>
+          <span class="co-tag">Yellow.ai</span>
+        </div>
+        <div class="cluster-rationale">High advertising affinity with strong brand-awareness and customer acquisition goals. Best aligned with TOI print and digital reach.</div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="cluster-card">
+      <div class="cluster-header" style="background: linear-gradient(135deg,#10B981,#34d399);">
+        <div>
+          <div class="c-num">Cluster 05</div>
+          <div class="c-icon">🏥</div>
+          <div class="c-title">HealthTech</div>
+        </div>
+      </div>
+      <div class="cluster-body">
+        <div class="cluster-companies">
+          <span class="co-tag">Healtheon</span>
+          <span class="co-tag">Niramai</span>
+          <span class="co-tag">Mfine</span>
+        </div>
+        <div class="cluster-rationale">Emerging segment with increasing B2C and B2B marketing needs. Strong investor visibility requirements drive editorial and advertorial interest.</div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="cluster-card">
+      <div class="cluster-header" style="background: linear-gradient(135deg,#7C3AED,#9b5cf0);">
+        <div>
+          <div class="c-num">Cluster 06</div>
+          <div class="c-icon">🌍</div>
+          <div class="c-title">Global Capability Centres (GCCs)</div>
+        </div>
+      </div>
+      <div class="cluster-body">
+        <div class="cluster-companies">
+          <span class="co-tag">Deloitte GCC</span>
+          <span class="co-tag">HSBC Tech</span>
+          <span class="co-tag">Qualcomm India</span>
+          <span class="co-tag">Microsoft IDC</span>
+        </div>
+        <div class="cluster-rationale">Fortune 500 captive units with sizeable marketing budgets targeting employer branding, local market credibility, and talent acquisition.</div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ============ SECTION 4 ============ -->
+  <div id="s4" class="section-title-block fade-in" style="margin-top:56px;">
+    <div class="section-num">04</div>
+    <div>
+      <h2>Marketing Need-Based Segmentation</h2>
+      <p>Select a marketing objective to see recommended TOI media solutions and pitch approach</p>
+    </div>
+  </div>
+  <div class="red-bar"></div>
+
+  <div class="dropdown-wrapper fade-in">
+    <div class="dd-left">
+      <label>Select Marketing Need</label>
+      <select class="dd-select" id="needSelector" onchange="showNeed(this.value)">
+        <option value="">— Choose an objective —</option>
+        <option value="revenue">1. Revenue / Customer Acquisition</option>
+        <option value="brand">2. Brand Awareness</option>
+        <option value="employer">3. Employer Branding</option>
+        <option value="thought">4. Thought Leadership</option>
+        <option value="investor">5. Investor / Financial Credibility</option>
+        <option value="launch">6. Product Launch</option>
+        <option value="trust">7. Trust & Credibility Building</option>
+        <option value="expansion">8. Market Expansion</option>
+        <option value="partner">9. Partnerships / Ecosystem Building</option>
+        <option value="reputation">10. Reputation Management</option>
+      </select>
+      <div class="dd-hint">↑ Select an option to load media solutions</div>
+    </div>
+
+    <div id="ddPanelWrap">
+      <div class="dd-placeholder" id="ddPlaceholder">
+        <div class="ph-icon">🎯</div>
+        <p>Choose a marketing need from the dropdown to see<br/>recommended Times of India media solutions</p>
+      </div>
+      <!-- Dynamic Panel -->
+      <div class="dd-panel" id="ddPanel"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<footer>
+  <strong>Times of India · HCI Outreach Report</strong> &nbsp;|&nbsp;
+  HYSEA Summit Curtain Raiser Special Edition &nbsp;|&nbsp;
+  Hyderabad Software Enterprises Association &nbsp;·&nbsp; Internship Project
+</footer>
+
+<!-- =========================================================
+     CHARTS + INTERACTIVITY
+========================================================= -->
+<script>
+/* ---- OUTREACH CHANNEL BAR CHART ---- */
+const ctx1 = document.getElementById('outreachChart').getContext('2d');
+new Chart(ctx1, {
+  type: 'bar',
+  data: {
+    labels: ['Companies\nConsidered','Tech\nFiltered','Contacts\nID\'d','LinkedIn\nFound','Emails\nSent','Responses','Warm\nLeads','Hot\nLeads'],
+    datasets: [{
+      label: 'Count',
+      data: [400, 297, 245, 203, 41, 51, 11, 6],
+      backgroundColor: [
+        '#003580','#5B7DB1','#0891B2','#7C3AED',
+        '#FF6B35','#10B981','#F59E0B','#D0021B'
+      ],
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` Count: ${ctx.parsed.y}`
+        }
+      }
+    },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#eee' }, ticks: { color: '#6B7280', font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { color: '#6B7280', font: { size: 10 } } }
+    }
+  }
+});
+
+/* ---- ECO TREND LINE ---- */
+const ctx2 = document.getElementById('ecoTrendChart').getContext('2d');
+new Chart(ctx2, {
+  type: 'line',
+  data: {
+    labels: ['2018','2019','2020','2021','2022','2023','2024'],
+    datasets: [{
+      label: 'IT Ecosystem Growth Index',
+      data: [55, 62, 58, 70, 82, 91, 100],
+      borderColor: '#003580',
+      backgroundColor: 'rgba(0,53,128,.10)',
+      tension: 0.45, fill: true, pointRadius: 4,
+      pointBackgroundColor: '#003580'
+    },{
+      label: 'GCC Expansion Index',
+      data: [30, 38, 42, 54, 68, 82, 100],
+      borderColor: '#D0021B',
+      backgroundColor: 'rgba(208,2,27,.07)',
+      tension: 0.45, fill: true, pointRadius: 4,
+      pointBackgroundColor: '#D0021B'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 }, color: '#6B7280' } }
+    },
+    scales: {
+      y: { beginAtZero: false, grid: { color: '#eee' }, ticks: { color: '#6B7280', font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { color: '#6B7280', font: { size: 11 } } }
+    }
+  }
+});
+
+/* ---- ECO DONUT ---- */
+const ctx3 = document.getElementById('ecoDonutChart').getContext('2d');
+new Chart(ctx3, {
+  type: 'doughnut',
+  data: {
+    labels: ['IT Services','Enterprise SaaS','GCCs','Cybersecurity','HealthTech','Consumer Internet'],
+    datasets: [{
+      data: [38, 22, 18, 10, 7, 5],
+      backgroundColor: ['#003580','#5B7DB1','#D0021B','#0891B2','#10B981','#FF6B35'],
+      borderWidth: 2, borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 }, color: '#6B7280', padding: 10 } }
+    },
+    cutout: '62%'
+  }
+});
+
+/* ---- NEED-BASED DATA ---- */
+const needs = {
+  revenue: {
+    icon: '💰', title: 'Revenue / Customer Acquisition',
+    desc: 'Companies focused on direct customer acquisition and pipeline growth require high-visibility, targeted media placements that reach decision-makers and enterprise buyers.',
+    solutions: [
+      { icon: '📰', name: 'Print Ads', why: 'Reach CXO-level readers with full-page / quarter-page insertions', highlight: false },
+      { icon: '🖥️', name: 'Digital Inventories', why: 'TOI.com programmatic ads for retargeting enterprise buyers', highlight: true },
+      { icon: '🎬', name: 'Branded Content Reels', why: 'Short-form video to showcase product USPs on ET digital', highlight: false },
+      { icon: '📣', name: 'Advertorials', why: 'Long-form content that educates buyers through credible editorial format', highlight: false },
+      { icon: '🤝', name: 'Times Experiences', why: 'Industry events to generate qualified B2B leads', highlight: false },
+    ],
+    pitch: '"Your product deserves to be seen by 5 lakh+ Hyderabad CXOs. TOI Print + Digital gives you the integrated reach to convert awareness into pipeline."'
+  },
+  brand: {
+    icon: '📣', title: 'Brand Awareness',
+    desc: 'Early-stage and scaling companies need mass visibility to establish brand recall across Hyderabad\'s enterprise and consumer decision-making community.',
+    solutions: [
+      { icon: '📰', name: 'Print Ads', why: 'High-impact full-page ads in ET drive strong brand recall', highlight: true },
+      { icon: '🎬', name: 'Branded Content', why: 'Instagram/YouTube reels under ET brand umbrella for reach', highlight: true },
+      { icon: '🖥️', name: 'Digital Inventories', why: 'Display and video ads on TOI.com / ET Now', highlight: false },
+      { icon: '🏆', name: 'ET Awards Feature', why: 'Being featured in HYSEA Summit pullout builds prestige', highlight: false },
+      { icon: '🤝', name: 'Times Experiences', why: 'On-ground presence at ET-hosted industry summits', highlight: false },
+    ],
+    pitch: '"In a city with 297+ tech companies competing for talent and clients, brand visibility in Economic Times makes you the name everyone knows."'
+  },
+  employer: {
+    icon: '👔', title: 'Employer Branding',
+    desc: 'Tech companies competing for Hyderabad\'s top engineering talent need to position themselves as aspirational workplaces through credible media.',
+    solutions: [
+      { icon: '📰', name: 'Advertorials', why: 'Culture & workplace stories in ET format build employer brand credibly', highlight: true },
+      { icon: '🎬', name: 'Branded Content', why: 'Employee story reels for social + digital engagement', highlight: true },
+      { icon: '🤝', name: 'Times Experiences', why: 'Campus and talent forums with ET branding', highlight: false },
+      { icon: '🖥️', name: 'ET Careers Digital', why: 'Targeted digital placements reaching active job seekers', highlight: false },
+    ],
+    pitch: '"The best engineers in Hyderabad read ET. An employer brand campaign with us ensures your culture story reaches exactly who you want to hire."'
+  },
+  thought: {
+    icon: '💡', title: 'Thought Leadership',
+    desc: 'Founders, CTOs, and business heads want to be recognized as industry voices — editorial and event-based formats deliver this at scale.',
+    solutions: [
+      { icon: '📝', name: 'Advertorials / Op-Eds', why: 'Ghost-written thought leadership pieces under founder byline in ET', highlight: true },
+      { icon: '🤝', name: 'Times Experiences', why: 'Keynote / panel slots at ET-HYSEA Summit for executive visibility', highlight: true },
+      { icon: '🎙️', name: 'ET Podcasts', why: 'Industry conversations published on ET Now digital platform', highlight: false },
+      { icon: '🖥️', name: 'ET.com Long-form', why: 'SEO-boosted editorial features on Economic Times website', highlight: false },
+    ],
+    pitch: '"ET HYSEA Summit gives your leadership a stage. A keynote moment plus an ET advertorial positions your founder as the voice the industry follows."'
+  },
+  investor: {
+    icon: '📈', title: 'Investor / Financial Credibility',
+    desc: 'Companies preparing for fundraising rounds or IPOs need media proof points that demonstrate market standing and stakeholder confidence.',
+    solutions: [
+      { icon: '📰', name: 'Print Ads', why: 'Full-page ET print ads signal financial seriousness to investors', highlight: true },
+      { icon: '📝', name: 'Advertorials', why: 'Growth story narratives in credible ET editorial format', highlight: true },
+      { icon: '🏆', name: 'HYSEA Awards Feature', why: 'Industry award recognition in ET boosts investor confidence', highlight: false },
+      { icon: '🖥️', name: 'ET.com Features', why: 'Indexed media mentions serve as due diligence proof points', highlight: false },
+    ],
+    pitch: '"Investors Google your company before the first meeting. A feature in Economic Times is your most credible proof of market validation."'
+  },
+  launch: {
+    icon: '🚀', title: 'Product Launch',
+    desc: 'A new product or service launch requires maximum reach, timing precision, and editorial credibility to break through market noise.',
+    solutions: [
+      { icon: '📰', name: 'Print Ads', why: 'Launch day front-section print ads for maximum impact', highlight: true },
+      { icon: '🎬', name: 'Branded Content Reels', why: 'Product demo reels on ET Digital reaching tech decision-makers', highlight: true },
+      { icon: '🤝', name: 'Times Experiences', why: 'Launch event under ET branding for industry buzz', highlight: false },
+      { icon: '📝', name: 'Advertorials', why: 'Deep-dive product story in ET edition to educate buyers', highlight: false },
+      { icon: '🖥️', name: 'Digital Inventories', why: 'Retargeting campaigns on TOI.com post-launch', highlight: false },
+    ],
+    pitch: '"Every great product deserves a grand launch. Let Economic Times be the amplifier — print on Day 1, digital on Day 2, buzz forever."'
+  },
+  trust: {
+    icon: '🔒', title: 'Trust & Credibility Building',
+    desc: 'Companies entering new market segments or facing competitive pressure need to build institutional trust and brand safety perception.',
+    solutions: [
+      { icon: '📝', name: 'Advertorials', why: 'Long-form editorial case studies in ET build deep trust', highlight: true },
+      { icon: '📰', name: 'Print Ads', why: 'ET masthead proximity lends institutional credibility', highlight: false },
+      { icon: '🤝', name: 'Times Experiences', why: 'Association with ET-HYSEA Summit signals ecosystem validation', highlight: true },
+      { icon: '🏆', name: 'ET Awards', why: 'Winning / being nominated in ET awards boosts trust signals', highlight: false },
+    ],
+    pitch: '"In Hyderabad\'s competitive IT market, being seen in ET is the shortcut to trust. Our readers are your target buyers, partners, and stakeholders."'
+  },
+  expansion: {
+    icon: '🌍', title: 'Market Expansion',
+    desc: 'Companies expanding into new geographies or verticals need to quickly establish presence and brand recognition in unfamiliar markets.',
+    solutions: [
+      { icon: '📰', name: 'Print Ads', why: 'City-specific ET editions for localised market entry campaigns', highlight: true },
+      { icon: '🖥️', name: 'Digital Inventories', why: 'Geo-targeted digital campaigns on TOI network across cities', highlight: true },
+      { icon: '🤝', name: 'Times Experiences', why: 'Multi-city ET events to establish local presence', highlight: false },
+      { icon: '📝', name: 'Advertorials', why: 'Market entry stories in ET to build credibility with new audiences', highlight: false },
+    ],
+    pitch: '"Whether you\'re entering Mumbai, Delhi, or Pune — Times of India\'s multi-city print and digital network ensures your expansion is seen everywhere."'
+  },
+  partner: {
+    icon: '🤝', title: 'Partnerships / Ecosystem Building',
+    desc: 'Companies seeking strategic partnerships, channel networks, or ecosystem alliances need to be visible to the right industry stakeholders.',
+    solutions: [
+      { icon: '🤝', name: 'Times Experiences', why: 'ET-HYSEA Summit is where CXOs and decision-makers network', highlight: true },
+      { icon: '📝', name: 'Advertorials', why: 'Partnership announcements in ET carry industry-wide credibility', highlight: false },
+      { icon: '🏆', name: 'ET Awards Sponsorship', why: 'Award sponsorship positions your brand among industry leaders', highlight: true },
+      { icon: '🖥️', name: 'ET.com Features', why: 'Ecosystem story features reach potential partners across India', highlight: false },
+    ],
+    pitch: '"The HYSEA Summit is Hyderabad\'s premier tech networking event. Our media partnership puts you at the center of every conversation that matters."'
+  },
+  reputation: {
+    icon: '⭐', title: 'Reputation Management',
+    desc: 'Companies rebuilding or protecting brand reputation need strategic, consistent media presence in credible outlets to shape public perception.',
+    solutions: [
+      { icon: '📝', name: 'Advertorials', why: 'Narrative-driven editorial features to reshape brand story', highlight: true },
+      { icon: '📰', name: 'Print Ads', why: 'Visible, consistent presence in ET signals stability and strength', highlight: true },
+      { icon: '🤝', name: 'Times Experiences', why: 'Leadership presence at ET events rebuilds stakeholder confidence', highlight: false },
+      { icon: '🎙️', name: 'ET Podcasts / Interviews', why: 'Humanised leadership voice in ET format builds personal brand', highlight: false },
+    ],
+    pitch: '"Reputation is built over time but can be shaped deliberately. A sustained ET campaign — print + digital + events — gives you control of the narrative."'
+  }
+};
+
+function showNeed(val) {
+  const panel = document.getElementById('ddPanel');
+  const placeholder = document.getElementById('ddPlaceholder');
+  if (!val) {
+    panel.classList.remove('active');
+    placeholder.style.display = 'block';
+    return;
+  }
+  placeholder.style.display = 'none';
+  const d = needs[val];
+  const solsHtml = d.solutions.map(s => `
+    <div class="sol-card ${s.highlight ? 'highlight' : ''}">
+      <div class="sol-icon">${s.icon}</div>
+      <div class="sol-name">${s.name}${s.highlight ? ' ⭐' : ''}</div>
+      <div class="sol-why">${s.why}</div>
+    </div>
+  `).join('');
+
+  panel.innerHTML = `
+    <div class="dd-panel-header">
+      <div class="dd-panel-icon">${d.icon}</div>
+      <div>
+        <div class="dd-panel-title">${d.title}</div>
+        <div class="dd-panel-desc">${d.desc}</div>
+      </div>
+    </div>
+    <div class="dd-divider"></div>
+    <div class="solutions-title">📋 Recommended TOI Media Solutions</div>
+    <div class="solutions-grid">${solsHtml}</div>
+    <div class="pitch-section">
+      <div class="pitch-title">💬 Suggested Pitch Angle</div>
+      <div class="pitch-box">${d.pitch}</div>
+    </div>
+  `;
+  panel.classList.add('active');
+}
+
+/* ---- SCROLL FADE-IN ---- */
+const fadeEls = document.querySelectorAll('.fade-in');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+fadeEls.forEach(el => observer.observe(el));
+
+/* ---- NAV ACTIVE HIGHLIGHT ---- */
+const sections = ['s1','s2','s3','s4'];
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = 's1';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 120) cur = id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+  });
+});
+</script>
+</body>
+</html>
